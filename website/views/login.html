@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - Systech Voice Assistant</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="login-page">
+    <div class="login-bg">
+        <div class="login-shape login-shape-1"></div>
+        <div class="login-shape login-shape-2"></div>
+        <div class="login-shape login-shape-3"></div>
+        <div class="login-shape login-shape-4"></div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-brand">
+                <svg class="login-logo" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="60" height="60" rx="16" fill="url(#gradLogin)"/>
+                    <path d="M18 42V24l12-6 12 6v18l-12 6-12-6z" stroke="white" stroke-width="2.5" fill="none"/>
+                    <path d="M18 24l12 6 12-6" stroke="white" stroke-width="2.5"/>
+                    <path d="M30 30v18" stroke="white" stroke-width="2.5"/>
+                    <defs>
+                        <linearGradient id="gradLogin" x1="0" y1="0" x2="60" y2="60">
+                            <stop offset="0%" stop-color="#0ea5e9"/>
+                            <stop offset="100%" stop-color="#2563eb"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1>Systech Voice Assistant</h1>
+                <p class="login-subtitle">Sign in with your corporate Microsoft account</p>
+            </div>
+
+            <div id="authError" class="error-box" style="display:none;"></div>
+
+            <div class="login-divider">
+                <span>Choose an account</span>
+            </div>
+
+            <a href="/auth/login" class="microsoft-btn">
+                <svg class="ms-logo" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+                    <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+                    <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+                    <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+                </svg>
+                <span>Continue with Microsoft</span>
+                <svg class="ms-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+
+            <p class="login-note">Only Systech email accounts are allowed.</p>
+
+            <div class="login-footer">
+                <a href="/">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const error = params.get('error');
+        const errorBox = document.getElementById('authError');
+
+        if (error === 'setup_required') {
+            errorBox.innerHTML = '<strong>Setup Required</strong><br>Azure AD is not configured. Please update website/.env with your credentials.';
+            errorBox.style.display = 'block';
+            errorBox.style.background = '#fef3c7';
+            errorBox.style.borderColor = '#fde68a';
+            errorBox.style.color = '#92400e';
+        } else if (error === 'not_systech') {
+            errorBox.innerHTML = '<strong>Systech Account Required</strong><br>Please sign in with your @systech Microsoft account only.';
+            errorBox.style.display = 'block';
+        } else if (error === 'auth_failed') {
+            errorBox.innerHTML = '<strong>Authentication Failed</strong><br>Please try again or contact IT support.';
+            errorBox.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+    overflow: hidden;
+}
+
+.voice-typing-container {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    pointer-events: auto;
+}
+
+.voice-hover-spot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    display: none;
+    pointer-events: auto;
+    cursor: default;
+}
+
+.voice-typing-container.is-disabled .voice-hover-spot { display: flex; }
+.voice-typing-container.is-disabled .voice-mic-btn { display: none; }
+
+.voice-mic-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    color: #4285F4;
+    border: 2px solid #4285F4;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(66, 133, 244, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2;
+    pointer-events: auto;
+    position: relative;
+    overflow: hidden;
+}
+
+.voice-mic-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(66, 133, 244, 0.1);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.4s ease, height 0.4s ease;
+}
+
+.voice-mic-btn:hover::before {
+    width: 60px;
+    height: 60px;
+}
+
+.voice-mic-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 20px rgba(66, 133, 244, 0.45);
+    border-color: #3367D6;
+}
+
+.voice-mic-btn:active {
+    transform: scale(0.95);
+}
+
+.voice-mic-btn.listening {
+    background-color: #EA4335;
+    color: #ffffff;
+    border-color: #EA4335;
+    box-shadow: 0 3px 12px rgba(234, 67, 53, 0.4);
+    animation: pulse 1.4s infinite;
+}
+
+.voice-mic-btn.listening::before {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.voice-menu {
+    position: absolute;
+    right: 0;
+    bottom: 48px;
+    min-width: 70px;
+    background-color: #ffffff;
+    border: 1px solid #e8eaed;
+    padding: 3px;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 99999;
+    pointer-events: auto;
+    animation: menuSlide 0.2s ease-out;
+}
+
+@keyframes menuSlide {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.voice-menu.show { display: flex; }
+
+.voice-action-btn {
+    background: transparent;
+    border: none;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+    white-space: nowrap;
+    border-radius: 6px;
+    text-align: left;
+    transition: all 0.2s ease;
+    color: #333;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.voice-action-btn:hover {
+    background-color: #f0f4ff;
+    color: #4285F4;
+}
+
+@keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(234, 67, 53, 0.6); }
+    70%  { box-shadow: 0 0 0 12px rgba(234, 67, 53, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(234, 67, 53, 0); }
+}

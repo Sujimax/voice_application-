@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Systech Voice Assistant</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-page">
+    <nav class="dashboard-nav">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <svg class="systech-logo-sm" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="40" height="40" rx="10" fill="url(#gradDash)"/>
+                    <path d="M12 28V16l8-4 8 4v12l-8 4-8-4z" stroke="white" stroke-width="2" fill="none"/>
+                    <path d="M12 16l8 4 8-4" stroke="white" stroke-width="2"/>
+                    <path d="M20 20v12" stroke="white" stroke-width="2"/>
+                    <defs>
+                        <linearGradient id="gradDash" x1="0" y1="0" x2="40" y2="40">
+                            <stop offset="0%" stop-color="#0ea5e9"/>
+                            <stop offset="100%" stop-color="#2563eb"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="brand-text">
+                    <span class="brand-name">Systech</span>
+                    <span class="brand-sub">Voice Assistant</span>
+                </div>
+            </a>
+            <div class="nav-user">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-info">
+                    <span id="userName" class="user-name">Loading...</span>
+                    <span id="userEmail" class="user-email">...</span>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-main">
+        <div class="dashboard-container">
+            <div class="dashboard-header animate-on-scroll">
+                <div class="header-greeting">
+                    <h1>Welcome back, <span id="greetingName">User</span>!</h1>
+                    <p>Select the applications where you want Voice Assistant to be available.</p>
+                </div>
+                <div class="header-status">
+                    <div class="status-card" id="statusCard">
+                        <div class="status-dot"></div>
+                        <span id="statusText">No apps selected</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="apps-section animate-on-scroll">
+                <div class="apps-header">
+                    <div class="apps-header-left">
+                        <h2>Available Applications</h2>
+                        <span id="selectedCount" class="selected-count">0 of 8 selected</span>
+                    </div>
+                    <label class="toggle-all">
+                        <input type="checkbox" id="selectAll" class="toggle-input">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Select All</span>
+                    </label>
+                </div>
+
+                <div class="apps-checklist" id="appsGrid">
+                    <label class="checklist-item">
+                        <input type="checkbox" class="app-checkbox" value="outlook">
+                        <div class="checklist-icon"><img src="/public/logos/outlook.svg" alt="Outlook"></div>
+                        <span class="checklist-name">Microsoft Outlook</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="app-checkbox" value="teams">
+                        <div class="checklist-icon"><img src="/public/logos/teams.svg" alt="Teams"></div>
+                        <span class="checklist-name">Microsoft Teams</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="app-checkbox" value="chrome">
+                        <div class="checklist-icon"><img src="/public/logos/chrome.svg" alt="Chrome"></div>
+                        <span class="checklist-name">Google Chrome</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="app-checkbox" value="edge">
+                        <div class="checklist-icon"><img src="/public/logos/edge.svg" alt="Edge"></div>
+                        <span class="checklist-name">Microsoft Edge</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="app-checkbox" value="word">
+                        <div class="checklist-icon"><img src="/public/logos/word.svg" alt="Word"></div>
+                        <span class="checklist-name">Microsoft Word</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="app-checkbox" value="excel">
+                        <div class="checklist-icon"><img src="/public/logos/excel.svg" alt="Excel"></div>
+                        <span class="checklist-name">Microsoft Excel</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="app-checkbox" value="powerbi">
+                        <div class="checklist-icon"><img src="/public/logos/powerbi.svg" alt="Power BI"></div>
+                        <span class="checklist-name">Power BI</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="app-checkbox" value="vscode">
+                        <div class="checklist-icon"><img src="/public/logos/vscode.svg" alt="VS Code"></div>
+                        <span class="checklist-name">Visual Studio Code</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="dashboard-actions animate-on-scroll">
+                <button id="enableBtn" class="btn btn-primary btn-xl" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                    Enable Voice Assistant
+                </button>
+                <div id="saveStatus" class="save-status"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

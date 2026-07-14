@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="24" fill="#fff"/>
+  <rect x="6" y="11" width="26" height="20" rx="2.5" fill="#0078D4"/>
+  <path d="M6 13.5l13 8.5 13-8.5" fill="none" stroke="#fff" stroke-width="1.5" opacity="0.85"/>
+  <rect x="11" y="4" width="11" height="14" rx="2" fill="#0078D4" stroke="#fff" stroke-width="1.2"/>
+  <text x="16.5" y="13.5" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">O</text>
+</svg>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voice Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: transparent !important;
+            overflow: visible;
+        }
+        .voice-typing-container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 10px;
+            box-sizing: border-box;
+        }
+        .voice-typing-container.app-hidden {
+            opacity: 0;
+            transform: scale(0.5);
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .voice-menu {
+            position: absolute !important;
+            bottom: 48px !important;
+            right: auto !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="voiceContainer" class="voice-typing-container">
+        <div id="hoverSpot" class="voice-hover-spot"></div>
+        <div id="voiceMenu" class="voice-menu">
+            <button type="button" id="toggleStateBtn" class="voice-action-btn">Disable</button>
+        </div>
+        <button type="button" id="desktopMic" class="voice-mic-btn" title="Click to speak">🎤</button>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+
+        const voiceContainer = document.getElementById('voiceContainer');
+        const voiceMenu      = document.getElementById('voiceMenu');
+        const desktopMic     = document.getElementById('desktopMic');
+        const toggleStateBtn = document.getElementById('toggleStateBtn');
+        const STORAGE_KEY = 'voice_assistant_enabled';
+
+        const TARGET_SAMPLE_RATE = 16000;
+
+        let isListening   = false;
+        let hideTimer     = null;
+        let isDragging    = false;
+        let audioContext  = null;
+        let mediaStream   = null;
+        let scriptNode    = null;
+
+        function isEnabled() { return localStorage.getItem(STORAGE_KEY) !== 'false'; }
+        function saveState(val) { localStorage.setItem(STORAGE_KEY, val ? 'true' : 'false'); }
+
+        function applyState() {
+            if (isEnabled()) {
+                voiceContainer.classList.remove('is-disabled');
+                toggleStateBtn.textContent = 'Disable';
+                desktopMic.innerHTML = '🎤';
+            } else {
+                voiceContainer.classList.add('is-disabled');
+                toggleStateBtn.textContent = 'Enable';
+                desktopMic.innerHTML = '❌';
+            }
+        }
+
+        function updateListeningUI() {
+            if (isListening) {
+                desktopMic.classList.add('listening');
+                desktopMic.innerHTML = '⏹';
+            } else {
+                desktopMic.classList.remove('listening');
+                if (isEnabled()) desktopMic.innerHTML = '🎤';
+            }
+        }
+
+        function resample(samples, sourceRate, targetRate) {
+            if (sourceRate === targetRate) return samples;
+            const ratio = sourceRate / targetRate;
+            const newLength = Math.round(samples.length / ratio);
+            const result = new Float32Array(newLength);
+            for (let i = 0; i < newLength; i++) {
+                const srcIndex = i * ratio;
+                const idx = Math.floor(srcIndex);
+                const frac = srcIndex - idx;
+                result[i] = samples[idx] * (1 - frac) + (samples[idx + 1] || 0) * frac;
+            }
+            return result;
+        }
+
+        async function startRecording() {
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
+                });
+
+                audioContext = new AudioContext();
+                const source = audioContext.createMediaStreamSource(mediaStream);
+                scriptNode = audioContext.createScriptProcessor(4096, 1, 1);
+
+                const sourceRate = audioContext.sampleRate;
+
+                scriptNode.onaudioprocess = (e) => {
+                    if (!isListening) return;
+                    const input = e.inputBuffer.getChannelData(0);
+                    const resampled = resample(input, sourceRate, TARGET_SAMPLE_RATE);
+
+                    const int16 = new Int16Array(resampled.length);
+                    for (let i = 0; i < resampled.length; i++) {
+                        let s = Math.max(-1, Math.min(1, resampled[i]));
+                        int16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+                    }
+
+                    ipcRenderer.send('audio-chunk', int16.buffer);
+                };
+
+                source.connect(scriptNode);
+                scriptNode.connect(audioContext.destination);
+
+                isListening = true;
+                ipcRenderer.send('recording-started');
+                updateListeningUI();
+
+            } catch (err) {
+                console.error("Mic error:", err.message);
+                isListening = false;
+                updateListeningUI();
+            }
+        }
+
+        function stopRecording() {
+            isListening = false;
+
+            if (scriptNode) { scriptNode.disconnect(); scriptNode = null; }
+            if (audioContext) { audioContext.close(); audioContext = null; }
+            if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+
+            ipcRenderer.send('recording-stopped');
+            updateListeningUI();
+        }
+
+        let lastClickTime = 0;
+        let dragStartX = 0, dragStartY = 0;
+        let dragMoved = false;
+        let mouseDown = false;
+
+        desktopMic.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            mouseDown = true;
+            dragMoved = false;
+            dragStartX = e.screenX;
+            dragStartY = e.screenY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!mouseDown) return;
+            const dx = e.screenX - dragStartX;
+            const dy = e.screenY - dragStartY;
+            if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+                dragMoved = true;
+                ipcRenderer.send('move-window', { deltaX: dx, deltaY: dy });
+                dragStartX = e.screenX;
+                dragStartY = e.screenY;
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            mouseDown = false;
+        });
+
+        function showMenu() { clearTimeout(hideTimer); voiceMenu.classList.add('show'); }
+        function hideMenuSoon() {
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => voiceMenu.classList.remove('show'), 500);
+        }
+
+        voiceContainer.addEventListener('mouseenter', function() {
+            ipcRenderer.send('set-ignore-mouse', false);
+            showMenu();
+        });
+        voiceContainer.addEventListener('mouseleave', function() {
+            ipcRenderer.send('set-ignore-mouse', true);
+            hideMenuSoon();
+        });
+
+        toggleStateBtn.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            voiceMenu.classList.remove('show');
+            saveState(!isEnabled());
+            applyState();
+        });
+
+        desktopMic.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (dragMoved) { dragMoved = false; return; }
+
+            const now = Date.now();
+            if (now - lastClickTime < 300) return;
+            lastClickTime = now;
+
+            if (!isEnabled()) return;
+
+            if (isListening) {
+                stopRecording();
+            } else {
+                startRecording();
+            }
+        });
+
+        ipcRenderer.on('recording-stopped', () => {
+            isListening = false;
+            updateListeningUI();
+        });
+
+        ipcRenderer.on('app-visibility', (event, data) => {
+            if (data.visible) {
+                voiceContainer.classList.remove('app-hidden');
+            } else {
+                voiceContainer.classList.add('app-hidden');
+                if (isListening) stopRecording();
+            }
+        });
+
+        applyState();
+    </script>
+</body>
+</html>

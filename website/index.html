@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Assistant - Systech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{font-family:'Inter',sans-serif;color:#0f172a;background:#fff;overflow-x:hidden}
+
+        .nav{position:fixed;top:0;left:0;right:0;background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(226,232,240,0.6);height:72px;z-index:1000}
+        .nav-in{max-width:1280px;margin:0 auto;padding:0 32px;height:100%;display:flex;align-items:center;justify-content:space-between}
+        .nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#0f172a}
+        .nav-logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#2563eb);display:flex;align-items:center;justify-content:center}
+        .nav-logo svg{width:20px;height:20px}
+        .brand-text{display:flex;flex-direction:column;line-height:1.1}
+        .brand-name{font-size:17px;font-weight:800}
+        .brand-sub{font-size:10px;color:#64748b;font-weight:500}
+        .nav-links{display:flex;align-items:center;gap:32px}
+        .nav-links a{text-decoration:none;color:#64748b;font-size:14px;font-weight:500;transition:0.2s}
+        .nav-links a:hover{color:#2563eb}
+
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;border:none;transition:0.25s;font-family:inherit}
+        .btn-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,0.3)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(37,99,235,0.4)}
+        .btn-outline{background:transparent;color:#0f172a;border:1.5px solid #e2e8f0}
+        .btn-outline:hover{border-color:#2563eb;color:#2563eb}
+        .btn-lg{padding:14px 32px;font-size:15px}
+
+        .hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden}
+        .hero-bg{position:absolute;inset:0;pointer-events:none}
+        .shape{position:absolute;border-radius:50%;filter:blur(100px);opacity:0.1}
+        .s1{width:500px;height:500px;background:#2563eb;top:-150px;right:-100px;animation:fl 20s infinite}
+        .s2{width:400px;height:400px;background:#7c3aed;bottom:-100px;left:-100px;animation:fl 18s infinite reverse}
+        @keyframes fl{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+        .hero-in{max-width:1280px;margin:0 auto;padding:120px 32px 80px;display:flex;align-items:center;gap:80px;position:relative;z-index:1;width:100%}
+        .hero-content{flex:1;max-width:580px}
+        .hero-badge{display:inline-flex;align-items:center;gap:8px;background:#eff6ff;color:#2563eb;padding:8px 18px;border-radius:30px;font-size:13px;font-weight:600;margin-bottom:28px;border:1px solid #dbeafe}
+        .badge-dot{width:7px;height:7px;background:#2563eb;border-radius:50%;animation:pd 2s infinite}
+        @keyframes pd{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+        .hero h1{font-size:56px;font-weight:800;line-height:1.08;margin-bottom:24px;letter-spacing:-0.03em}
+        .grad{background:linear-gradient(135deg,#2563eb,#0ea5e9,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .hero-sub{font-size:18px;color:#64748b;margin-bottom:36px;line-height:1.7}
+        .hero-btns{display:flex;gap:14px;margin-bottom:56px;flex-wrap:wrap}
+        .hero-stats{display:flex;gap:48px}
+        .stat{display:flex;flex-direction:column;position:relative}
+        .stat::after{content:'';position:absolute;right:-24px;top:50%;transform:translateY(-50%);width:1px;height:40px;background:#e2e8f0}
+        .stat:last-child::after{display:none}
+        .stat-num{font-size:32px;font-weight:800;background:linear-gradient(135deg,#2563eb,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2}
+        .stat-lbl{font-size:13px;color:#94a3b8;font-weight:500}
+
+        .hero-vis{flex:1;display:flex;justify-content:center}
+        .demo-card{position:relative;width:100%;max-width:420px}
+        .demo-glow{position:absolute;inset:-20px;background:linear-gradient(135deg,rgba(37,99,235,0.15),rgba(14,165,233,0.15));border-radius:30px;filter:blur(30px);animation:gw 4s ease-in-out infinite}
+        @keyframes gw{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+        .demo-inner{position:relative;background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:48px 36px;text-align:center;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1)}
+        .mic-c{position:relative;width:80px;height:80px;margin:0 auto 32px;display:flex;align-items:center;justify-content:center}
+        .mic-ring{position:absolute;border-radius:50%;border:2px solid #2563eb;opacity:0;animation:mr 3s ease-out infinite}
+        .r1{width:80px;height:80px}.r2{width:100px;height:100px;animation-delay:.5s}.r3{width:120px;height:120px;animation-delay:1s}
+        @keyframes mr{0%{transform:scale(.8);opacity:.6}100%{transform:scale(1.5);opacity:0}}
+        .mic-i{width:56px;height:56px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,99,235,0.4);animation:fl 3s ease-in-out infinite}
+        .wave{display:flex;justify-content:center;gap:3px;margin-bottom:28px;height:36px;align-items:center}
+        .wave span{width:3px;background:linear-gradient(to top,#2563eb,#0ea5e9);border-radius:3px;animation:wv 1.4s ease-in-out infinite}
+        .wave span:nth-child(1){height:14px;animation-delay:0s}.wave span:nth-child(2){height:22px;animation-delay:.1s}
+        .wave span:nth-child(3){height:30px;animation-delay:.2s}.wave span:nth-child(4){height:24px;animation-delay:.3s}
+        .wave span:nth-child(5){height:36px;animation-delay:.4s}.wave span:nth-child(6){height:28px;animation-delay:.5s}
+        .wave span:nth-child(7){height:18px;animation-delay:.6s}.wave span:nth-child(8){height:26px;animation-delay:.7s}
+        @keyframes wv{0%,100%{transform:scaleY(.4);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+        .demo-text{font-size:15px;color:#64748b;font-style:italic;margin-bottom:24px}
+        .demo-text::after{content:'|';animation:bl 1s infinite;color:#2563eb;font-weight:300}
+        @keyframes bl{0%,100%{opacity:1}50%{opacity:0}}
+        .demo-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+        .tag{background:#eff6ff;color:#2563eb;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600}
+
+        .sec{padding:120px 0}.sec-w{max-width:1280px;margin:0 auto;padding:0 32px}
+        .sec-h{text-align:center;margin-bottom:64px}
+        .sec-tag{display:inline-block;background:#eff6ff;color:#2563eb;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px}
+        .sec-h h2{font-size:40px;font-weight:800;margin-bottom:14px;letter-spacing:-.03em}
+        .sec-h p{font-size:18px;color:#64748b}
+
+        .feat-bg{background:#f8fafc}
+        .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+        .feat-card{padding:32px;border:1px solid #f1f5f9;border-radius:20px;background:#fff;transition:0.3s}
+        .feat-card:hover{border-color:#dbeafe;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);transform:translateY(-6px)}
+        .feat-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+        .feat-card h3{font-size:18px;font-weight:700;margin-bottom:10px}
+        .feat-card p{font-size:14px;color:#64748b;line-height:1.7}
+
+        .steps{display:flex;align-items:flex-start;justify-content:center;gap:0}
+        .step{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;max-width:280px}
+        .step-icon{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#2563eb,#1d4ed8);display:flex;align-items:center;justify-content:center;margin-bottom:24px;box-shadow:0 4px 16px rgba(37,99,235,0.3);transition:0.3s}
+        .step:hover .step-icon{transform:scale(1.08) rotate(-3deg)}
+        .step h3{font-size:18px;font-weight:700;margin-bottom:10px}
+        .step p{font-size:14px;color:#64748b;line-height:1.6;max-width:240px}
+        .step-conn{display:flex;align-items:center;padding-top:28px}
+
+        .ben-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;max-width:960px;margin:0 auto}
+        .ben-item{display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:14px;transition:0.3s}
+        .ben-item:hover{background:#f8fafc}
+        .ben-icon{width:44px;height:44px;border-radius:12px;background:#eff6ff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .ben-item h4{font-size:16px;font-weight:700;margin-bottom:4px}
+        .ben-item p{font-size:14px;color:#64748b;line-height:1.6}
+
+        .cta{padding:120px 0;text-align:center;position:relative;overflow:hidden}
+        .cta-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0f172a,#1e293b)}
+        .cta-in{position:relative;z-index:1}
+        .cta h2{font-size:40px;font-weight:800;margin-bottom:16px;color:#fff;letter-spacing:-.03em}
+        .cta p{font-size:18px;color:rgba(255,255,255,.7);margin-bottom:36px}
+        .btn-white{background:#fff;color:#2563eb;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+        .btn-white:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.2)}
+
+        .footer{background:#0f172a;color:#fff;padding:48px 0}
+        .footer-in{max-width:1280px;margin:0 auto;padding:0 32px;display:flex;justify-content:space-between;align-items:center}
+        .footer-brand{display:flex;align-items:center;gap:12px}
+        .footer-brand .brand-name{color:#fff;font-size:16px}
+        .footer-brand .brand-sub{color:rgba(255,255,255,.5);font-size:10px}
+        .footer-info p{font-size:14px;opacity:.5}
+
+        @media(max-width:768px){
+            .nav-links{display:none;position:absolute;top:72px;left:0;right:0;background:#fff;flex-direction:column;padding:24px 32px;border-bottom:1px solid #e2e8f0;gap:16px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1)}
+            .nav-links.show{display:flex}
+            .mobile-btn{display:flex;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+            .mobile-btn span{width:22px;height:2px;background:#0f172a;border-radius:2px}
+            .hero-in{flex-direction:column;padding:100px 32px 60px;gap:48px}
+            .hero h1{font-size:36px}
+            .feat-grid{grid-template-columns:1fr}
+            .steps{flex-direction:column;align-items:center}
+            .step-conn{transform:rotate(90deg);padding-top:0}
+            .ben-grid{grid-template-columns:1fr}
+            .footer-in{flex-direction:column;gap:16px;text-align:center}
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-in">
+            <a href="/" class="nav-brand">
+                <div class="nav-logo"><img src="/public/logos/systech-logo.svg" alt="Systech" style="width:100%;height:100%;object-fit:contain;border-radius:10px"></div>
+                <div class="brand-text"><span class="brand-name">Systech</span><span class="brand-sub">Voice Assistant</span></div>
+            </a>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how">How It Works</a>
+                <a href="#benefits">Benefits</a>
+                <a href="/login" class="btn btn-primary" style="padding:8px 20px;font-size:13px;color:#ffffff !important">Sign In</a>
+            </div>
+            <button class="mobile-btn" onclick="document.querySelector('.nav-links').classList.toggle('show')"><span></span><span></span><span></span></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg"><div class="shape s1"></div><div class="shape s2"></div></div>
+        <div class="hero-in">
+            <div class="hero-content">
+                <div class="hero-badge"><span class="badge-dot"></span>Powered by Azure AI</div>
+                <h1>Speak Naturally.<br>Type <span class="grad">Instantly</span>.</h1>
+                <p class="hero-sub">Transform your voice into text across any application. Voice Assistant lets you dictate emails, fill forms, write documents, and more — all hands-free.</p>
+                <div class="hero-btns">
+                    <a href="/login" class="btn btn-primary btn-lg">
+                        <svg width="18" height="18" viewBox="0 0 21 21" fill="none"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+                        Get Started
+                    </a>
+                    <a href="#features" class="btn btn-outline btn-lg">Learn More</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat"><span class="stat-num">99%</span><span class="stat-lbl">Accuracy</span></div>
+                    <div class="stat"><span class="stat-num">50+</span><span class="stat-lbl">Languages</span></div>
+                    <div class="stat"><span class="stat-num">3x</span><span class="stat-lbl">Faster</span></div>
+                </div>
+            </div>
+            <div class="hero-vis">
+                <div class="demo-card">
+                    <div class="demo-glow"></div>
+                    <div class="demo-inner">
+                        <div class="mic-c">
+                            <div class="mic-ring r1"></div><div class="mic-ring r2"></div><div class="mic-ring r3"></div>
+                            <div class="mic-i"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+                        </div>
+                        <div class="wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                        <div class="demo-text">"Hey, let me send that email to the team..."</div>
+                        <div class="demo-tags"><span class="tag">Outlook</span><span class="tag">Teams</span><span class="tag">Chrome</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="sec feat-bg">
+        <div class="sec-w">
+            <div class="sec-h"><span class="sec-tag">Features</span><h2>Powerful Features</h2><p>Everything you need for hands-free productivity</p></div>
+            <div class="feat-grid">
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+                    <h3>Real-Time Dictation</h3>
+                    <p>Speak naturally and watch your words appear instantly with advanced noise cancellation.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+                    <h3>App-Specific Control</h3>
+                    <p>Choose exactly where Voice Assistant appears — Outlook, Teams, Chrome, or any app.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+                    <h3>Smart Configuration</h3>
+                    <p>Manage settings via web dashboard. Preferences sync with the desktop app in real-time.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+                    <h3>Enterprise Security</h3>
+                    <p>Sign in with your corporate Microsoft account. Azure AD authentication keeps data secure.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                    <h3>Lightweight & Fast</h3>
+                    <p>Minimal resource footprint. Runs quietly in the corner without slowing your workflow.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg></div>
+                    <h3>Drag & Position</h3>
+                    <p>Drag the mic button anywhere on screen. Stays on top and follows your preferred layout.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="how" class="sec">
+        <div class="sec-w">
+            <div class="sec-h"><span class="sec-tag">Process</span><h2>How It Works</h2><p>Get up and running in three simple steps</p></div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></div>
+                    <h3>Sign In</h3>
+                    <p>Log in with your Systech Microsoft email account. One click, secure authentication.</p>
+                </div>
+                <div class="step-conn"><svg width="40" height="20" viewBox="0 0 40 20"><path d="M0 10 L35 10 M30 5 L35 10 L30 15" stroke="#cbd5e1" stroke-width="2" fill="none"/></svg></div>
+                <div class="step">
+                    <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+                    <h3>Select Your Apps</h3>
+                    <p>Choose which applications should have Voice Assistant enabled.</p>
+                </div>
+                <div class="step-conn"><svg width="40" height="20" viewBox="0 0 40 20"><path d="M0 10 L35 10 M30 5 L35 10 L30 15" stroke="#cbd5e1" stroke-width="2" fill="none"/></svg></div>
+                <div class="step">
+                    <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+                    <h3>Start Speaking</h3>
+                    <p>Click the mic in any enabled app and start dictating. Words are typed automatically.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="benefits" class="sec feat-bg">
+        <div class="sec-w">
+            <div class="sec-h"><span class="sec-tag">Benefits</span><h2>Why Voice Assistant?</h2><p>Real benefits for your daily workflow</p></div>
+            <div class="ben-grid">
+                <div class="ben-item"><div class="ben-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><h4>Save Time</h4><p>Dictate up to 3x faster than typing.</p></div></div>
+                <div class="ben-item"><div class="ben-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></div><div><h4>Reduce Strain</h4><p>Give your hands a break from repetitive typing.</p></div></div>
+                <div class="ben-item"><div class="ben-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div><h4>Stay Focused</h4><p>Keep your eyes on your work while Voice Assistant types.</p></div></div>
+                <div class="ben-item"><div class="ben-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><div><h4>Multitask</h4><p>Dictate notes while on calls, fill forms while reading.</p></div></div>
+                <div class="ben-item"><div class="ben-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg></div><div><h4>Accessibility</h4><p>Makes computer interaction easier for everyone.</p></div></div>
+                <div class="ben-item"><div class="ben-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div><h4>Works Everywhere</h4><p>Outlook, Teams, Chrome, Word, Excel — wherever you need it.</p></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="cta-bg"></div>
+        <div class="sec-w"><div class="cta-in">
+            <h2>Ready to Transform Your Workflow?</h2>
+            <p>Sign in with your corporate account and start using Voice Assistant today.</p>
+            <a href="/login" class="btn btn-white btn-lg">
+                <svg width="18" height="18" viewBox="0 0 21 21" fill="none"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+                Sign In with Microsoft
+            </a>
+        </div></div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-in">
+            <div class="footer-brand">
+                <div class="nav-logo" style="width:36px;height:36px;border-radius:10px"><img src="/public/logos/systech-logo.svg" alt="Systech" style="width:100%;height:100%;object-fit:contain;border-radius:10px"></div>
+                <div class="brand-text"><span class="brand-name">Systech</span><span class="brand-sub">Voice Assistant</span></div>
+            </div>
+            <div class="footer-info"><p>&copy; 2026 Systech. Built with Azure AI Speech Services.</p></div>
+        </div>
+    </footer>
+</body>
+</html>

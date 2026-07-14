@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Applications - Voice Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; min-height: 100vh; }
+        .nav { background: #fff; border-bottom: 1px solid #e2e8f0; height: 64px; display: flex; align-items: center; padding: 0 32px; position: sticky; top: 0; z-index: 100; }
+        .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; }
+        .nav-logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg,#0ea5e9,#2563eb); display: flex; align-items: center; justify-content: center; }
+        .nav-logo svg { width: 18px; height: 18px; }
+        .nav-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .nav-name { font-size: 15px; font-weight: 800; }
+        .nav-sub { font-size: 10px; color: #64748b; font-weight: 500; }
+        .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+        .nav-right a { text-decoration: none; color: #64748b; font-size: 13px; font-weight: 500; transition: 0.2s; }
+        .nav-right a:hover { color: #2563eb; }
+        .user-badge { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,#2563eb,#0ea5e9); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+        .main { max-width: 700px; margin: 0 auto; padding: 40px 24px 80px; }
+        .header { margin-bottom: 32px; }
+        .header h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
+        .header p { font-size: 15px; color: #64748b; }
+        .status-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 24px; margin-bottom: 24px; }
+        .status-left h2 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+        .status-count { font-size: 13px; color: #94a3b8; }
+        .toggle-all { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 500; color: #64748b; user-select: none; }
+        .toggle-track { width: 42px; height: 22px; background: #cbd5e1; border-radius: 11px; position: relative; transition: 0.3s; }
+        .toggle-track::after { content: ''; position: absolute; width: 18px; height: 18px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        .toggle-all input { display: none; }
+        .toggle-all input:checked + .toggle-track { background: #2563eb; }
+        .toggle-all input:checked + .toggle-track::after { transform: translateX(20px); }
+        .apps-list { display: flex; flex-direction: column; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: 32px; }
+        .checklist-item { display: flex; align-items: center; gap: 14px; padding: 14px 20px; cursor: pointer; transition: background 0.15s; border-bottom: 1px solid #f1f5f9; }
+        .checklist-item:last-child { border-bottom: none; }
+        .checklist-item:hover { background: #f8fafc; }
+        .checklist-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer; flex-shrink: 0; }
+        .checklist-icon { width: 32px; height: 32px; flex-shrink: 0; }
+        .checklist-icon img { width: 32px; height: 32px; border-radius: 8px; display: block; }
+        .checklist-name { font-size: 14px; font-weight: 500; color: #0f172a; }
+        .actions { text-align: center; }
+        .enable-btn { display: inline-flex; align-items: center; gap: 10px; padding: 16px 48px; background: linear-gradient(135deg,#94a3b8,#64748b); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: not-allowed; transition: 0.3s; font-family: inherit; opacity: 0.6; }
+        .enable-btn.active { background: linear-gradient(135deg,#2563eb,#1d4ed8); cursor: pointer; opacity: 1; box-shadow: 0 4px 16px rgba(37,99,235,0.35); }
+        .enable-btn.active:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(37,99,235,0.45); }
+        .enable-btn svg { width: 20px; height: 20px; }
+        .save-msg { margin-top: 16px; font-size: 14px; font-weight: 500; min-height: 24px; }
+        .save-msg.ok { color: #16a34a; }
+        .save-msg.err { color: #dc2626; }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <a href="/" class="nav-brand">
+            <div class="nav-logo"><svg viewBox="0 0 40 40" fill="none"><path d="M12 28V16l8-4 8 4v12l-8 4-8-4z" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M12 16l8 4 8-4" stroke="#fff" stroke-width="2.5"/><path d="M20 20v12" stroke="#fff" stroke-width="2.5"/></svg></div>
+            <div class="nav-text"><span class="nav-name">Systech</span><span class="nav-sub">Voice Assistant</span></div>
+        </a>
+        <div class="nav-right">
+            <a href="/">Home</a>
+            <div class="user-badge">D</div>
+        </div>
+    </nav>
+
+    <main class="main">
+        <div class="header">
+            <h1>Select Applications</h1>
+            <p>Choose where you want Voice Assistant to be available.</p>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-left">
+                <h2>Available Applications</h2>
+                <span class="status-count" id="count">0 of 8 selected</span>
+            </div>
+            <label class="toggle-all">
+                <input type="checkbox" id="selectAll">
+                <span class="toggle-track"></span>
+                Select All
+            </label>
+        </div>
+
+        <div class="apps-list" id="grid"></div>
+
+        <div class="actions">
+            <button class="enable-btn" id="enableBtn" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                Enable Voice Assistant
+            </button>
+            <div class="save-msg" id="saveMsg"></div>
+        </div>
+    </main>
+
+    <script>
+        const apps = [
+            { id: 'chrome', name: 'Google Chrome', icon: '/public/logos/chrome.svg' },
+            { id: 'edge', name: 'Microsoft Edge', icon: '/public/logos/edge.svg' },
+            { id: 'teams', name: 'Microsoft Teams', icon: '/public/logos/teams.svg' },
+            { id: 'outlook', name: 'Microsoft Outlook', icon: '/public/logos/outlook.svg' },
+            { id: 'word', name: 'Microsoft Word', icon: '/public/logos/word.svg' },
+            { id: 'excel', name: 'Microsoft Excel', icon: '/public/logos/excel.svg' },
+            { id: 'powerbi', name: 'Power BI', icon: '/public/logos/powerbi.svg' },
+            { id: 'vscode', name: 'Visual Studio Code', icon: '/public/logos/vscode.svg' }
+        ];
+
+        const grid = document.getElementById('grid');
+        const countEl = document.getElementById('count');
+        const enableBtn = document.getElementById('enableBtn');
+        const selectAll = document.getElementById('selectAll');
+        const saveMsg = document.getElementById('saveMsg');
+
+        apps.forEach(app => {
+            grid.innerHTML += `
+                <label class="checklist-item">
+                    <input type="checkbox" value="${app.id}">
+                    <div class="checklist-icon"><img src="${app.icon}" alt="${app.name}"></div>
+                    <span class="checklist-name">${app.name}</span>
+                </label>`;
+        });
+
+        const checkboxes = grid.querySelectorAll('input[type="checkbox"]');
+
+        async function loadSelections() {
+            try {
+                const res = await fetch('/api/selections');
+                const data = await res.json();
+                if (data.apps && data.apps.length > 0) {
+                    checkboxes.forEach(cb => {
+                        if (data.apps.includes(cb.value)) cb.checked = true;
+                    });
+                    update();
+                }
+            } catch (e) {
+                console.log('Could not load saved selections');
+            }
+        }
+        loadSelections();
+
+        function update() {
+            const checked = grid.querySelectorAll('input:checked').length;
+            countEl.textContent = checked + ' of ' + apps.length + ' selected';
+            enableBtn.disabled = checked === 0;
+            enableBtn.classList.toggle('active', checked > 0);
+            selectAll.checked = checked === apps.length && apps.length > 0;
+        }
+
+        checkboxes.forEach(cb => cb.addEventListener('change', update));
+        selectAll.addEventListener('change', () => {
+            checkboxes.forEach(cb => cb.checked = selectAll.checked);
+            update();
+        });
+
+        enableBtn.addEventListener('click', async () => {
+            const selected = Array.from(grid.querySelectorAll('input:checked')).map(c => c.value);
+
+            enableBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Saving...';
+            enableBtn.disabled = true;
+            saveMsg.textContent = '';
+            saveMsg.className = 'save-msg';
+
+            try {
+                const res = await fetch('/api/selections', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ apps: selected, userId: 'demo-user-001' })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    enableBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Enabled!';
+                    enableBtn.style.background = 'linear-gradient(135deg,#16a34a,#15803d)';
+                    saveMsg.textContent = 'Settings saved! Voice Assistant will now appear in the selected applications.';
+                    saveMsg.className = 'save-msg ok';
+                } else {
+                    throw new Error(data.error || 'Save failed');
+                }
+            } catch (err) {
+                enableBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Error - Retry';
+                enableBtn.style.background = 'linear-gradient(135deg,#dc2626,#b91c1c)';
+                saveMsg.textContent = 'Error: ' + err.message;
+                saveMsg.className = 'save-msg err';
+            }
+
+            setTimeout(() => {
+                enableBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg> Enable Voice Assistant';
+                enableBtn.style.background = '';
+                enableBtn.disabled = false;
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

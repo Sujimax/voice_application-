@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - Systech Voice Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0f172a; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .bg-shapes { position: fixed; inset: 0; pointer-events: none; }
+        .shape { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.15; }
+        .s1 { width: 500px; height: 500px; background: #2563eb; top: -150px; right: -100px; animation: float 20s infinite; }
+        .s2 { width: 400px; height: 400px; background: #7c3aed; bottom: -100px; left: -100px; animation: float 18s infinite reverse; }
+        .s3 { width: 300px; height: 300px; background: #0ea5e9; top: 30%; left: 20%; animation: float 22s infinite 5s; }
+        @keyframes float { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,-30px)} }
+        .card { position: relative; z-index: 1; background: #fff; border-radius: 24px; padding: 52px 44px; width: 420px; max-width: 92vw; box-shadow: 0 30px 70px rgba(0,0,0,0.35); text-align: center; animation: popIn 0.5s ease; }
+        @keyframes popIn { from{opacity:0;transform:scale(0.9) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+        .logo { width: 72px; height: 72px; margin: 0 auto 20px; border-radius: 18px; background: linear-gradient(135deg,#0ea5e9,#2563eb); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(37,99,235,0.3); }
+        .logo svg { width: 36px; height: 36px; }
+        h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
+        .sub { font-size: 14px; color: #64748b; margin-bottom: 32px; }
+        .divider { position: relative; text-align: center; margin-bottom: 24px; }
+        .divider::before { content:''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #e2e8f0; }
+        .divider span { position: relative; background: #fff; padding: 0 16px; font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+        .ms-btn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 15px 24px; background: #4285F4; color: #ffffff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; text-decoration: none; letter-spacing: 0.02em; }
+        .ms-btn:hover { background: #3367D6; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(66, 133, 244, 0.4); }
+        .ms-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+        .ms-arrow { margin-left: auto; opacity: 0.4; transition: 0.2s; }
+        .ms-btn:hover .ms-arrow { opacity: 1; transform: translateX(3px); }
+        .note { font-size: 12px; color: #94a3b8; margin-top: 20px; }
+        .back { display: inline-flex; align-items: center; gap: 6px; margin-top: 28px; color: #64748b; font-size: 14px; font-weight: 500; text-decoration: none; transition: 0.2s; }
+        .back:hover { color: #2563eb; }
+    </style>
+</head>
+<body>
+    <div class="bg-shapes"><div class="shape s1"></div><div class="shape s2"></div><div class="shape s3"></div></div>
+    <div class="card">
+        <div class="logo">
+            <svg viewBox="0 0 40 40" fill="none"><path d="M12 28V16l8-4 8 4v12l-8 4-8-4z" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M12 16l8 4 8-4" stroke="#fff" stroke-width="2.5"/><path d="M20 20v12" stroke="#fff" stroke-width="2.5"/></svg>
+        </div>
+        <h1>Systech Voice Assistant</h1>
+        <p class="sub">Sign in with your corporate Microsoft account</p>
+        <div class="divider"><span>Choose an account</span></div>
+        <button class="ms-btn" id="msLoginBtn">
+            <svg viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+            <span>Continue with Microsoft</span>
+            <svg class="ms-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <p class="note">Only Systech email accounts are allowed.</p>
+        <a href="/" class="back">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Back to Home
+        </a>
+    </div>
+    <script>
+        document.getElementById('msLoginBtn').addEventListener('click', async function() {
+            try {
+                await fetch('/api/selections/reset', { method: 'POST' });
+            } catch(e) {}
+            window.location.href = '/apps';
+        });
+    </script>
+</body>
+</html>
